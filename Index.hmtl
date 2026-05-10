@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Kata - Kotak Curhat Masa Depan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        dark: '#1D2129',
+                        light: '#F2F3F5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glow-text {
+                text-shadow: 0 0 8px currentColor, 0 0 12px currentColor;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-[clamp(1.8rem,4vw,2.8rem)] font-bold text-dark mb-2">
+                <i class="fa fa-pen-to-square mr-2 text-primary"></i>
+                Kotak Curhat Masa Depan
+            </h1>
+            <p class="text-gray-600">Tuliskan kekhawatiranmu di sini — kata negatif akan otomatis berubah menjadi semangat positif!</p>
+        </div>
+
+        <!-- Card Utama -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+            <!-- Area Input -->
+            <label for="curhatInput" class="block text-gray-700 font-medium mb-2">Tulis di sini:</label>
+            <textarea 
+                id="curhatInput" 
+                class="w-full h-48 p-4 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none text-lg scrollbar-hide"
+                placeholder="Contoh: Saya takut gagal dan merasa bodoh jika tidak sukses..."
+            ></textarea>
+
+            <!-- Tombol Kirim -->
+            <button id="kirimBtn" class="mt-4 w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-xl transition-all transform hover:scale-[0.98] active:scale-[0.95]">
+                <i class="fa fa-paper-plane mr-2"></i> Kirim Curhat
+            </button>
+        </div>
+
+        <!-- Hasil Curhat -->
+        <div id="hasilContainer" class="bg-white rounded-2xl shadow-xl p-6 hidden">
+            <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+                <i class="fa fa-comment-dots mr-2 text-secondary"></i>
+                Pesan Positif Kamu
+            </h2>
+            <div id="hasilTeks" class="p-5 bg-light rounded-xl text-lg leading-relaxed min-h-[100px] whitespace-pre-wrap"></div>
+            
+            <!-- Tombol Hapus -->
+            <button id="hapusBtn" class="mt-4 text-red-500 hover:text-red-600 font-medium text-sm transition-all">
+                <i class="fa fa-trash mr-1"></i> Hapus Pesan
+            </button>
+        </div>
+
+        <!-- Info Kata -->
+        <div class="mt-6 text-center text-sm text-gray-500">
+            <p><span class="font-semibold">Daftar perubahan:</span> gagal → sukses | takut → berani | bodoh → pintar | malas → rajin | sedih → gembira</p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Daftar kata negatif : kata positif
+        const kataPengganti = {
+            "gagal": "sukses",
+            "takut": "berani",
+            "bodoh": "pintar",
+            "malas": "rajin",
+            "sedih": "gembira",
+            "lemah": "kuat",
+            "putus asa": "berharap",
+            "tidak bisa": "pasti bisa",
+            "menyerah": "berjuang"
+        };
+
+        // Ambil elemen HTML
+        const curhatInput = document.getElementById('curhatInput');
+        const kirimBtn = document.getElementById('kirimBtn');
+        const hasilContainer = document.getElementById('hasilContainer');
+        const hasilTeks = document.getElementById('hasilTeks');
+        const hapusBtn = document.getElementById('hapusBtn');
+
+        // Fungsi ubah kata negatif jadi positif
+        function ubahKata(teks) {
+            let teksBaru = teks;
+
+            // Ubah setiap kata sesuai daftar
+            Object.entries(kataPengganti).forEach(([kataNegatif, kataPositif]) => {
+                // Regex untuk cari kata (besar/kecil) dan batas kata
+                const regex = new RegExp(`\\b${kataNegatif}\\b`, 'gi');
+                teksBaru = teksBaru.replace(regex, `<span class="text-primary font-semibold glow-text">${kataPositif}</span>`);
+            });
+
+            return teksBaru;
+        }
+
+        // Event klik tombol kirim
+        kirimBtn.addEventListener('click', () => {
+            const teksAsli = curhatInput.value.trim();
+            
+            if (teksAsli === "") {
+                alert("Tuliskan curhatmu terlebih dahulu ya!");
+                curhatInput.focus();
+                return;
+            }
+
+            const teksDiubah = ubahKata(teksAsli);
+            hasilTeks.innerHTML = teksDiubah;
+            hasilContainer.classList.remove('hidden');
+
+            // Scroll ke hasil
+            hasilContainer.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Event tekan Enter di textarea
+        curhatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                kirimBtn.click();
+            }
+        });
+
+        // Event hapus pesan
+        hapusBtn.addEventListener('click', () => {
+            curhatInput.value = "";
+            hasilContainer.classList.add('hidden');
+            hasilTeks.innerHTML = "";
+        });
+    </script>
+</body>
+</html>
